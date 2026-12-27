@@ -73,7 +73,8 @@
 (function () {
   const TOPIC = "petcam-9f2b71d4c8e3";
   const FALLBACK = [
-    "https://absolute-query-proposition-shipments.trycloudflare.com/?t=9bcdc624fe74",
+    "https://interpreted-know-packs-updates.trycloudflare.com/?t=9bcdc624fe74",
+    "https://[240e:398:eb7:c9c0::1]:18443/?t=9bcdc624fe74",
     "http://[240e:398:eb7:c9c0::1]:18081/?t=9bcdc624fe74",
     "http://10.0.0.1:18081/?t=9bcdc624fe74"
   ];
@@ -104,7 +105,7 @@
         if (m) tunnel = m[0];
       }
       if (!v6) {
-        const m = line.match(/http:\/\/\[[0-9a-fA-F:]+\]:18081[^\s"'\\]*/);
+        const m = line.match(/https?:\/\/\[[0-9a-fA-F:]+\]:(?:18081|18443)[^\s"'\\]*/);
         if (m) v6 = m[0];
       }
       if (tunnel && v6) break;
