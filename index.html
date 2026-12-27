@@ -92,6 +92,7 @@
   };
 
   let target = null;
+  let auto = null;
 
   function pick(text) {
     // 倒着扫：最后出现的地址就是最新的
@@ -116,7 +117,16 @@
     $("go").disabled = false;
     $("go").textContent = "马上看 · " + short(url);
     $("go").dataset.from = from;
-    document.querySelector(".sub").textContent = from === "push" ? "找到最新地址，点下面进入" : "用本地记下的地址";
+    // 拿到地址后自动进，不用再点一次；期间可手动点按钮或取消
+    let left = 3;
+    const tip = document.querySelector(".sub");
+    const tick = () => {
+      if (auto === null) return;
+      tip.textContent = (from === "push" ? "找到最新地址，" : "用本地记下的地址，") + left + " 秒后自动进入";
+      if (left-- <= 0) { clearInterval(auto); auto = null; open(target); }
+    };
+    auto = setInterval(tick, 1000);
+    tick();
   }
 
   function open(url) {
@@ -183,8 +193,8 @@
     $("manual").style.display = $("manual").style.display === "block" ? "block" : "none";
   }
 
-  $("go").addEventListener("click", () => { if (target) open(target); });
-  $("retry").addEventListener("click", () => { find(); });
+  $("go").addEventListener("click", () => { if (auto) { clearInterval(auto); auto = null; } if (target) open(target); });
+  $("retry").addEventListener("click", () => { if (auto) { clearInterval(auto); auto = null; } find(); });
   $("manualUrl").addEventListener("change", (e) => {
     const v = e.target.value.trim();
     if (v) ready(v, "manual");
