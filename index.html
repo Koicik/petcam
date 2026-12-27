@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="看狗狗">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1220">
+<title>看狗狗 · 入口</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh; background: radial-gradient(120% 80% at 50% 0%, #17233c 0%, #0b1220 55%, #070b13 100%);
+    color: #e8eefc; font: 16px/1.55 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: calc(env(safe-area-inset-top) + 34px) 22px calc(env(safe-area-inset-bottom) + 28px);
+  }
+  .dog { font-size: 60px; line-height: 1; filter: drop-shadow(0 6px 18px rgba(255,180,80,.25)); }
+  h1 { font-size: 23px; font-weight: 600; margin: 14px 0 4px; letter-spacing: .5px; }
+  .sub { color: #8aa0c4; font-size: 13.5px; margin-bottom: 26px; }
+  .card { width: 100%; max-width: 430px; background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.09); border-radius: 20px; padding: 20px 18px; margin-bottom: 16px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #4a5a78; flex: 0 0 9px; }
+  .dot.on { background: #35d07f; box-shadow: 0 0 0 4px rgba(53,208,127,.16); }
+  .dot.warn { background: #f5a524; box-shadow: 0 0 0 4px rgba(245,165,36,.15); }
+  .dot.err { background: #ef4444; box-shadow: 0 0 0 4px rgba(239,68,68,.15); }
+  .label { color: #8aa0c4; }
+  .val { margin-left: auto; color: #cfe0ff; font-size: 12.5px; font-variant-numeric: tabular-nums; text-align: right;
+    max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .big { display: block; width: 100%; max-width: 430px; padding: 17px; border-radius: 18px; border: 0;
+    font-size: 17px; font-weight: 600; color: #06121f; cursor: pointer;
+    background: linear-gradient(135deg,#7ad0ff,#4ea8f5); box-shadow: 0 10px 30px rgba(78,168,245,.28);
+    transition: transform .12s, opacity .2s; }
+  .big:active { transform: scale(.975); }
+  .big[disabled] { opacity: .45; }
+  .ghost { background: rgba(255,255,255,.06); color: #cfe0ff; box-shadow: none;
+    border: 1px solid rgba(255,255,255,.1); font-weight: 500; font-size: 15px; padding: 14px; margin-top: 10px; }
+  .tip { color: #56688a; font-size: 12px; margin-top: 24px; text-align: center; line-height: 1.7; max-width: 430px; }
+  .manual { width: 100%; max-width: 430px; margin-top: 14px; display: none; }
+  .manual input { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14);
+    background: rgba(0,0,0,.3); color: #e8eefc; font-size: 14px; }
+  .manual input::placeholder { color: #4d5f7d; }
+  code { background: rgba(0,0,0,.35); padding: 2px 6px; border-radius: 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+  <div class="dog">🐶</div>
+  <h1>小云朵在车里</h1>
+  <div class="sub">正在找家里的摄像头…</div>
+
+  <div class="card">
+    <div class="row"><span class="dot" id="d1"></span><span class="label">地址推送</span><span class="val" id="v1">检测中</span></div>
+    <div class="row"><span class="dot" id="d2"></span><span class="label">家里隧道</span><span class="val" id="v2">—</span></div>
+    <div class="row"><span class="dot" id="d3"></span><span class="label">IPv6 直连</span><span class="val" id="v3">—</span></div>
+  </div>
+
+  <button class="big" id="go" disabled>马上看</button>
+  <button class="big ghost" id="retry">重新找地址</button>
+
+  <div class="manual" id="manual">
+    <input id="manualUrl" placeholder="手动粘贴地址，例如 https://xxx.trycloudflare.com/?t=…" autocomplete="off">
+  </div>
+
+  <div class="tip">
+    加到主屏后点图标就能进。<br>
+    车机端不主动上报，你点开这个入口它才会被唤醒。
+  </div>
+
+<script>
+(function () {
+  const TOPIC = "petcam-9f2b71d4c8e3";
+  const FALLBACK = [
+    "https://absolute-query-proposition-shipments.trycloudflare.com/?t=9bcdc624fe74",
+    "http://[240e:398:eb7:c9c0::1]:18081/?t=9bcdc624fe74",
+    "http://10.0.0.1:18081/?t=9bcdc624fe74"
+  ];
+  const $ = (id) => document.getElementById(id);
+  const setState = (n, cls, text) => {
+    $("d" + n).className = "dot " + cls;
+    if (text !== undefined) $("v" + n).textContent = text;
+  };
+  const short = (u) => {
+    try {
+      const x = new URL(u);
+      if (x.hostname.endsWith("trycloudflare.com")) return "隧道 · " + x.hostname.slice(0, 12) + "…";
+      if (x.hostname.startsWith("[")) return "IPv6 直连";
+      return x.host;
+    } catch (e) { return u.slice(0, 26) + "…"; }
+  };
+
+  let target = null;
+
+  function pick(text) {
+    // 倒着扫：最后出现的地址就是最新的
+    const lines = text.split("\n").reverse();
+    let tunnel = null, v6 = null;
+    for (const line of lines) {
+      if (!tunnel) {
+        const m = line.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com[^\s"'\\]*/);
+        if (m) tunnel = m[0];
+      }
+      if (!v6) {
+        const m = line.match(/http:\/\/\[[0-9a-fA-F:]+\]:18081[^\s"'\\]*/);
+        if (m) v6 = m[0];
+      }
+      if (tunnel && v6) break;
+    }
+    return { tunnel, v6 };
+  }
+
+  function ready(url, from) {
+    target = url;
+    $("go").disabled = false;
+    $("go").textContent = "马上看 · " + short(url);
+    $("go").dataset.from = from;
+    document.querySelector(".sub").textContent = from === "push" ? "找到最新地址，点下面进入" : "用本地记下的地址";
+  }
+
+  function open(url) {
+    // 先悄悄敲一下 /api/watch 让车机端醒来，再跳转
+    let root = null;
+    try {
+      const u = new URL(url);
+      const tok = u.searchParams.get("t");
+      u.pathname = "/api/watch";
+      u.search = "?on=1" + (tok ? "&t=" + tok : "");
+      root = u.toString();
+    } catch (e) {}
+
+    const jump = () => location.replace(url);
+
+    // https 页面无法请求 http 资源（混合内容会被拦），这种情况直接跳
+    if (!root || !root.startsWith("https://")) { jump(); return; }
+
+    const img = new Image();
+    let done = false;
+    const fin = () => { if (!done) { done = true; jump(); } };
+    img.onload = img.onerror = fin;
+    setTimeout(fin, 800);
+    img.src = root + "&_=" + Date.now();
+    setTimeout(jump, 1500);
+  }
+
+  async function find() {
+    $("go").disabled = true;
+    $("go").textContent = "正在找地址…";
+    setState(1, "warn", "连接中");
+    setState(2, "", "—");
+    setState(3, "", "—");
+
+    const last = localStorage.getItem("petcam_last");
+    let got = false;
+
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), 9000);
+      const r = await fetch("https://ntfy.sh/" + TOPIC + "/json?poll=1&since=72h",
+                            { signal: ctl.signal, cache: "no-store" });
+      clearTimeout(t);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const txt = await r.text();
+      const { tunnel, v6 } = pick(txt);
+      setState(1, "on", tunnel || v6 ? "已拿到" : "无记录");
+      if (tunnel) { setState(2, "on", short(tunnel)); }
+      if (v6) { setState(3, "on", short(v6)); }
+      if (tunnel) { ready(tunnel, "push"); localStorage.setItem("petcam_last", tunnel); got = true; }
+      else if (v6) { ready(v6, "push"); localStorage.setItem("petcam_last", v6); got = true; }
+    } catch (e) {
+      setState(1, "err", "推送不可达");
+    }
+
+    if (!got && last) { ready(last, "cache"); got = true; }
+
+    if (!got) {
+      setState(2, "warn", "用内置兜底");
+      setState(3, "warn", "用内置兜底");
+      ready(FALLBACK[0], "fallback");
+      $("manual").style.display = "block";
+    }
+    $("manual").style.display = $("manual").style.display === "block" ? "block" : "none";
+  }
+
+  $("go").addEventListener("click", () => { if (target) open(target); });
+  $("retry").addEventListener("click", () => { find(); });
+  $("manualUrl").addEventListener("change", (e) => {
+    const v = e.target.value.trim();
+    if (v) ready(v, "manual");
+  });
+
+  find();
+})();
+</script>
+</body>
+</html>
