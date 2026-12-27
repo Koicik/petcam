@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>安装 · 看狗狗</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; min-height: 100vh;
+    background: radial-gradient(120% 80% at 50% 0%, #17233c 0%, #0b1220 55%, #070b13 100%);
+    color: #e8eefc; font: 16px/1.6 -apple-system, "PingFang SC", sans-serif;
+    padding: calc(env(safe-area-inset-top) + 40px) 22px calc(env(safe-area-inset-bottom) + 30px);
+    display: flex; flex-direction: column; align-items: center; }
+  .icon { width: 92px; height: 92px; border-radius: 22px; display: grid; place-items: center;
+    background: linear-gradient(150deg,#3d7bff,#1f4fd8); font-size: 46px;
+    box-shadow: 0 14px 40px rgba(61,123,255,.35); }
+  h1 { font-size: 24px; margin: 18px 0 6px; font-weight: 600; }
+  .meta { color: #8aa0c4; font-size: 13px; text-align: center; margin-bottom: 30px; }
+  a.install { display: block; width: 100%; max-width: 430px; text-align: center;
+    padding: 17px; border-radius: 18px; font-size: 17px; font-weight: 600;
+    color: #06121f; text-decoration: none; background: linear-gradient(135deg,#7ad0ff,#4ea8f5);
+    box-shadow: 0 10px 30px rgba(78,168,245,.28); }
+  a.install:active { transform: scale(.98); }
+  .card { width: 100%; max-width: 430px; background: rgba(255,255,255,.045);
+    border: 1px solid rgba(255,255,255,.09); border-radius: 18px;
+    padding: 18px; margin-top: 22px; }
+  .card h2 { font-size: 14px; color: #9db2d6; font-weight: 600; margin: 0 0 12px; }
+  ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.9; color: #c8d8f4; }
+  ol b { color: #fff; font-weight: 600; }
+  .warn { color: #f5a524; font-size: 12.5px; margin-top: 14px; line-height: 1.7; }
+  .row { display: flex; justify-content: space-between; font-size: 12.5px;
+    color: #7f93b5; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .row:last-child { border: 0; }
+  code { background: rgba(0,0,0,.35); padding: 2px 6px; border-radius: 5px; font-size: 11.5px; }
+</style>
+</head>
+<body>
+  <div class="icon">🐶</div>
+  <h1>看狗狗</h1>
+  <div class="meta">车里看小云朵 · iPhone 版</div>
+
+  <a class="install" href="itms-services://?action=download-manifest&url=https://aka.doubaocdn.com/s/jkPrWxisrF">
+    安装到这台 iPhone
+  </a>
+
+  <div class="card">
+    <h2>装完之后</h2>
+    <ol>
+      <li>主屏出现 <b>看狗狗</b> 图标</li>
+      <li>第一次打开如果提示 <b>“未受信任的开发者”</b>，去<br>设置 → 通用 → VPN与设备管理 → 点那个证书 → <b>信任</b></li>
+      <li>再回主屏打开，它会自己去拿最新地址</li>
+    </ol>
+    <div class="warn">
+      这个包只对一台设备有效（UDID 已绑进描述文件），
+      证书 2027-11-19 到期。换手机要重新签。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>包信息</h2>
+    <div class="row"><span>Bundle ID</span><span>com.2pSN.kLfSVL</span></div>
+    <div class="row"><span>版本</span><span>1.0 (1)</span></div>
+    <div class="row"><span>最低系统</span><span>iOS 16.0</span></div>
+    <div class="row"><span>体积</span><span>40 KB</span></div>
+    <div class="row"><span>签名</span><span>iPhone Distribution · VBS6V2FD84</span></div>
+  </div>
+
+  <div class="card">
+    <h2>装不上？</h2>
+    <ol>
+      <li>确认用 <b>Safari</b> 打开这个页面（微信里点不动）</li>
+      <li>还不行就用电脑：把 <code>PetCam-已签名.ipa</code> 拖进 Apple Configurator 或 iMazing 安装</li>
+    </ol>
+  </div>
+</body>
+</html>
